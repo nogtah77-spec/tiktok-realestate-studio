@@ -446,7 +446,18 @@ let cloudSyncTimer = null;
 export function saveWorkspaceSession(state) {
   try {
     if (!state) return;
-    localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(state));
+    } catch (quotaErr) {
+      console.warn('LocalStorage quota exceeded on full state, saving lean state:', quotaErr);
+      // Fallback: save state without heavy image base64 if quota exceeded
+      try {
+        const leanState = { ...state, imageUrl: state.imageUrl?.startsWith('data:') ? '' : state.imageUrl };
+        localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(leanState));
+      } catch (innerErr) {
+        console.warn('Unable to save even lean state to localStorage:', innerErr);
+      }
+    }
 
     // If state change came from a remote real-time update, do not re-broadcast
     if (state._fromRemote) return;

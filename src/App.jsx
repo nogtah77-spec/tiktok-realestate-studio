@@ -13,6 +13,7 @@ import SupabaseModal from './components/SupabaseModal';
 import { DEFAULT_GLASS_CARD_DATA, SAMPLE_IMAGES, LUXURY_THEMES } from './utils/constants';
 import { getAllPresets, saveUserPreset, deleteUserPreset, BUILTIN_PRESETS, saveWorkspaceSession, loadWorkspaceSession, clearWorkspaceSession, syncPresetsFromCloud, fetchCloudWorkspaceSession, subscribeToWorkspaceRealtime } from './utils/presetStorage';
 import { loadSavedCustomFonts } from './utils/fontLoader';
+import { saveActiveImageToDB, loadActiveImageFromDB } from './utils/imageStorage';
 import { ALL_PALETTES, getSavedPlatformThemeId, savePlatformThemeId, applyThemeToCSS } from './utils/themeEngine';
 import { Image as ImageIcon, Type, LayoutGrid, FileText, Shield, Maximize2, Palette } from 'lucide-react';
 
@@ -94,6 +95,13 @@ export default function App() {
       }
     });
 
+    // 1.1 Load cached property image from IndexedDB
+    loadActiveImageFromDB().then((cachedImg) => {
+      if (cachedImg) {
+        setImageUrl(cachedImg);
+      }
+    });
+
     // 2. Sync user presets from Supabase cloud
     syncPresetsFromCloud().then((cloudPresets) => {
       if (cloudPresets && cloudPresets.length > 0) {
@@ -106,7 +114,10 @@ export default function App() {
       if (cloudSession) {
         if (cloudSession.themeId) setThemeId(cloudSession.themeId);
         if (cloudSession.finish) setFinish(cloudSession.finish);
-        if (cloudSession.imageUrl !== undefined) setImageUrl(cloudSession.imageUrl);
+        if (cloudSession.imageUrl) {
+          setImageUrl(cloudSession.imageUrl);
+          saveActiveImageToDB(cloudSession.imageUrl);
+        }
         if (cloudSession.overlayColor) setOverlayColor(cloudSession.overlayColor);
         if (cloudSession.overlayOpacity !== undefined) setOverlayOpacity(cloudSession.overlayOpacity);
         if (cloudSession.imageBlur !== undefined) setImageBlur(cloudSession.imageBlur);
@@ -137,7 +148,10 @@ export default function App() {
         isRemoteUpdatingRef.current = true;
         if (remoteState.themeId) setThemeId(remoteState.themeId);
         if (remoteState.finish) setFinish(remoteState.finish);
-        if (remoteState.imageUrl !== undefined) setImageUrl(remoteState.imageUrl);
+        if (remoteState.imageUrl) {
+          setImageUrl(remoteState.imageUrl);
+          saveActiveImageToDB(remoteState.imageUrl);
+        }
         if (remoteState.overlayColor) setOverlayColor(remoteState.overlayColor);
         if (remoteState.overlayOpacity !== undefined) setOverlayOpacity(remoteState.overlayOpacity);
         if (remoteState.imageBlur !== undefined) setImageBlur(remoteState.imageBlur);
@@ -179,6 +193,9 @@ export default function App() {
     }
 
     const timer = setTimeout(() => {
+      if (imageUrl) {
+        saveActiveImageToDB(imageUrl);
+      }
       saveWorkspaceSession({
         activePresetId,
         activePlatformThemeId,
