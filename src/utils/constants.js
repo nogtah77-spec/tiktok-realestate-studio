@@ -310,6 +310,7 @@ export const DEFAULT_GLASS_CARD_DATA = {
   showSubtitle: false,
   subtitle: 'المساحة',
   subtitleFont: 'Alexandria',
+  subtitleWeight: 'bold',
   subtitleSize: 18,
   subtitleColor: '',
   subtitleOpacity: 90,
@@ -331,6 +332,8 @@ export const DEFAULT_GLASS_CARD_DATA = {
   bottomTextColor: '#ffffff',
   bottomTextOpacity: 100,
   bottomPillStyle: 'pill',
+  bottomPillBgColor: '',
+  bottomPillBorderColor: '',
 
   showDividers: true,
   dividerStyle: 'wireframe-pill',

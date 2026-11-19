@@ -69,6 +69,7 @@ const CanvasPreview = forwardRef(({
     showSubtitle = false,
     subtitle = 'المساحة',
     subtitleFont = 'Alexandria',
+    subtitleWeight = 'bold',
     subtitleSize = 18,
     subtitleColor = '',
     subtitleOpacity = 90,
@@ -90,6 +91,8 @@ const CanvasPreview = forwardRef(({
     bottomTextColor = '#ffffff',
     bottomTextOpacity = 100,
     bottomPillStyle = 'pill',
+    bottomPillBgColor = '',
+    bottomPillBorderColor = '',
 
     showDividers = true,
     dividerStyle = 'wireframe-pill',
@@ -666,10 +669,11 @@ const CanvasPreview = forwardRef(({
               >
                 {showSubtitle && subtitle && (
                   <span
-                    className="font-bold tracking-wide transition-opacity"
+                    className={`tracking-wide transition-opacity ${subtitleWeight === 'normal' ? 'font-normal' : 'font-bold'}`}
                     style={{
                       fontFamily: subtitleFont ? `'${subtitleFont}', sans-serif` : 'inherit',
                       fontSize: `${subtitleSize}px`,
+                      fontWeight: subtitleWeight === 'normal' ? 400 : 700,
                       color: effectiveSubtitleColor,
                       opacity: (subtitleOpacity ?? 90) / 100,
                       marginBottom: `${subtitleSpacing}px`,
@@ -747,17 +751,21 @@ const CanvasPreview = forwardRef(({
                         color: bottomTextColor || '#ffffff',
                         opacity: (bottomTextOpacity ?? 100) / 100,
                         borderRadius: `${Math.max(6, Math.round(borderRadius * 0.45))}px`,
-                        background: isNeonModeActive
-                          ? 'rgba(0, 229, 255, 0.15)'
-                          : isGlossy
-                            ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 100%)'
-                            : 'rgba(255, 255, 255, 0.09)',
-                        backgroundColor: isNeonModeActive
-                          ? undefined
-                          : isGlossy
-                            ? `${effectiveBorderColor}18`
-                            : 'rgba(255, 255, 255, 0.09)',
-                        border: `1px solid ${effectiveBorderColor}${isGlossy ? '90' : '50'}`,
+                        background: bottomPillBgColor
+                          ? bottomPillBgColor
+                          : isNeonModeActive
+                            ? 'rgba(0, 229, 255, 0.15)'
+                            : isGlossy
+                              ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 100%)'
+                              : 'rgba(255, 255, 255, 0.09)',
+                        backgroundColor: bottomPillBgColor
+                          ? bottomPillBgColor
+                          : isNeonModeActive
+                            ? undefined
+                            : isGlossy
+                              ? `${effectiveBorderColor}18`
+                              : 'rgba(255, 255, 255, 0.09)',
+                        border: `1px solid ${bottomPillBorderColor || `${effectiveBorderColor}${isGlossy ? '90' : '50'}`}`,
                         boxShadow: isNeonModeActive
                           ? `0 0 12px ${effectiveGlowColor}`
                           : isGlossy

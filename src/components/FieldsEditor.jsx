@@ -366,37 +366,148 @@ export default function FieldsEditor({
               <span>كلمة تمهيدية (مثال: "المساحة")</span>
             </label>
             {cardData.showSubtitle && (
-              <input
-                type="text"
-                value={cardData.subtitle || ''}
-                onChange={(e) => update('subtitle', e.target.value)}
-                placeholder="المساحة..."
-                className="px-3 py-1 rounded-lg border text-xs text-white outline-none w-32 font-bold"
-                style={{
-                  backgroundColor: theme.bgSurface,
-                  borderColor: theme.borderSubtle
-                }}
-              />
+              <div className="flex items-center gap-2">
+                {/* Normal vs Bold Toggle */}
+                <div
+                  className="flex items-center rounded-lg border p-0.5"
+                  style={{ backgroundColor: theme.bgSurface, borderColor: theme.borderSubtle }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => update('subtitleWeight', 'normal')}
+                    className={`px-2 py-0.5 rounded text-[10px] font-normal transition-all cursor-pointer ${
+                      cardData.subtitleWeight === 'normal' ? 'bg-white/20 text-white font-medium shadow-sm' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    عادي
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => update('subtitleWeight', 'bold')}
+                    className={`px-2 py-0.5 rounded text-[10px] font-black transition-all cursor-pointer ${
+                      (cardData.subtitleWeight ?? 'bold') === 'bold' ? 'bg-white/20 text-white shadow-sm' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Bold عريض
+                  </button>
+                </div>
+
+                <input
+                  type="text"
+                  value={cardData.subtitle || ''}
+                  onChange={(e) => update('subtitle', e.target.value)}
+                  placeholder="المساحة..."
+                  className="px-3 py-1 rounded-lg border text-xs text-white outline-none w-28 font-bold"
+                  style={{
+                    backgroundColor: theme.bgSurface,
+                    borderColor: theme.borderSubtle
+                  }}
+                />
+              </div>
             )}
           </div>
 
-          {/* Subtitle Spacing Slider */}
+          {/* Subtitle Spacing Slider & Controls */}
           {cardData.showSubtitle && (
-            <div className="pt-2 border-t flex flex-col gap-1" style={{ borderColor: theme.borderSubtle }}>
-              <div className="flex justify-between items-center text-[10.5px] font-semibold" style={{ color: theme.textMuted }}>
-                <span>المسافة بين الكلمة التمهيدية والرقم:</span>
-                <span className="px-1.5 py-0.2 rounded font-mono text-[9.5px] font-bold border text-white" style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle }}>
-                  {cardData.subtitleSpacing ?? 4}px
-                </span>
+            <div className="pt-2 border-t flex flex-col gap-2.5" style={{ borderColor: theme.borderSubtle }}>
+              {/* Subtitle Font, Size & Color row */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                <div>
+                  <span className="text-[10px] block mb-1 font-semibold" style={{ color: theme.textMuted }}>خط التمهيدية:</span>
+                  <div className="relative">
+                    <select
+                      value={cardData.subtitleFont || 'Alexandria'}
+                      onChange={(e) => update('subtitleFont', e.target.value)}
+                      className="w-full px-2.5 pl-7 py-1.5 rounded-lg border text-xs font-bold outline-none cursor-pointer"
+                      style={{ backgroundColor: theme.bgSurface, borderColor: theme.borderSubtle, color: '#ffffff' }}
+                    >
+                      {allFonts.map((f) => (
+                        <option key={f.id} value={f.id} style={{ backgroundColor: theme.bgDark, color: '#ffffff' }}>{f.name}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: theme.textMuted }} />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex justify-between items-center text-[10px] mb-1 font-semibold" style={{ color: theme.textMuted }}>
+                    <span>حجم التمهيدية</span>
+                    <span className="px-1.5 py-0.2 rounded font-mono text-[9px] font-bold border text-white" style={{ backgroundColor: theme.bgSurface, borderColor: theme.borderSubtle }}>
+                      {cardData.subtitleSize || 18}px
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="12"
+                    max="32"
+                    value={cardData.subtitleSize || 18}
+                    onChange={(e) => update('subtitleSize', Number(e.target.value))}
+                    className="luxury-slider"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex justify-between items-center text-[10px] mb-1 font-semibold" style={{ color: theme.textMuted }}>
+                    <span>شفافية التمهيدية</span>
+                    <span className="px-1.5 py-0.2 rounded font-mono text-[9px] font-bold border text-white" style={{ backgroundColor: theme.bgSurface, borderColor: theme.borderSubtle }}>
+                      {cardData.subtitleOpacity ?? 90}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="10"
+                    max="100"
+                    value={cardData.subtitleOpacity ?? 90}
+                    onChange={(e) => update('subtitleOpacity', Number(e.target.value))}
+                    className="luxury-slider"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1.5 pt-3">
+                  <label
+                    className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg border text-[10.5px] font-semibold cursor-pointer transition-colors shadow-sm"
+                    style={{ backgroundColor: theme.bgSurface, borderColor: theme.borderSubtle, color: theme.textPrimary }}
+                  >
+                    <Palette className="w-3 h-3" style={{ color: theme.accent }} />
+                    <span>لون التمهيدية</span>
+                    <input
+                      type="color"
+                      value={cardData.subtitleColor || '#ffd700'}
+                      onChange={(e) => update('subtitleColor', e.target.value)}
+                      className="w-3.5 h-3.5 rounded cursor-pointer bg-transparent border-0"
+                    />
+                  </label>
+                  {cardData.subtitleColor && (
+                    <button
+                      type="button"
+                      onClick={() => update('subtitleColor', '')}
+                      className="px-2 py-1.5 rounded-lg border text-[10px] font-bold cursor-pointer"
+                      style={{ backgroundColor: theme.bgSurface, borderColor: theme.borderSubtle, color: theme.textMuted }}
+                      title="استعادة لون الثيم التلقائي"
+                    >
+                      تلقائي
+                    </button>
+                  )}
+                </div>
               </div>
-              <input
-                type="range"
-                min="0"
-                max="20"
-                value={cardData.subtitleSpacing ?? 4}
-                onChange={(e) => update('subtitleSpacing', Number(e.target.value))}
-                className="luxury-slider"
-              />
+
+              {/* Subtitle Distance */}
+              <div className="pt-1 flex flex-col gap-1">
+                <div className="flex justify-between items-center text-[10.5px] font-semibold" style={{ color: theme.textMuted }}>
+                  <span>المسافة بين الكلمة التمهيدية والرقم:</span>
+                  <span className="px-1.5 py-0.2 rounded font-mono text-[9.5px] font-bold border text-white" style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle }}>
+                    {cardData.subtitleSpacing ?? 4}px
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="20"
+                  value={cardData.subtitleSpacing ?? 4}
+                  onChange={(e) => update('subtitleSpacing', Number(e.target.value))}
+                  className="luxury-slider"
+                />
+              </div>
             </div>
           )}
         </div>
@@ -720,6 +831,109 @@ export default function FieldsEditor({
               <ChevronDown className="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: theme.textMuted }} />
             </div>
           </div>
+        </div>
+
+        {/* Color Palette row for Bottom Text & Capsule */}
+        <div className="pt-2 border-t flex items-center gap-3 flex-wrap" style={{ borderColor: theme.borderSubtle }}>
+          {/* Text Color Picker */}
+          <div className="flex items-center gap-1.5">
+            <label
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold cursor-pointer transition-colors shadow-sm"
+              style={{
+                backgroundColor: theme.bgDark,
+                borderColor: theme.borderSubtle,
+                color: theme.textPrimary
+              }}
+            >
+              <Palette className="w-3.5 h-3.5" style={{ color: theme.accent }} />
+              <span>لون الكلام</span>
+              <input
+                type="color"
+                value={cardData.bottomTextColor || '#ffffff'}
+                onChange={(e) => update('bottomTextColor', e.target.value)}
+                className="w-4 h-4 rounded cursor-pointer bg-transparent border-0"
+              />
+            </label>
+            {cardData.bottomTextColor && cardData.bottomTextColor !== '#ffffff' && (
+              <button
+                type="button"
+                onClick={() => update('bottomTextColor', '#ffffff')}
+                className="px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer"
+                style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle, color: theme.textMuted }}
+                title="استعادة اللون الافتراضي (أبيض)"
+              >
+                افتراضي
+              </button>
+            )}
+          </div>
+
+          {/* Capsule Background Color Picker (Only when style is 'pill') */}
+          {cardData.bottomPillStyle !== 'text' && (
+            <div className="flex items-center gap-1.5">
+              <label
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold cursor-pointer transition-colors shadow-sm"
+                style={{
+                  backgroundColor: theme.bgDark,
+                  borderColor: theme.borderSubtle,
+                  color: theme.textPrimary
+                }}
+              >
+                <Palette className="w-3.5 h-3.5" style={{ color: theme.accent }} />
+                <span>لون الكبسولة</span>
+                <input
+                  type="color"
+                  value={cardData.bottomPillBgColor || '#d4af37'}
+                  onChange={(e) => update('bottomPillBgColor', e.target.value)}
+                  className="w-4 h-4 rounded cursor-pointer bg-transparent border-0"
+                />
+              </label>
+              {cardData.bottomPillBgColor && (
+                <button
+                  type="button"
+                  onClick={() => update('bottomPillBgColor', '')}
+                  className="px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer"
+                  style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle, color: theme.textMuted }}
+                  title="استعادة لون الثيم الزجاجي التلقائي"
+                >
+                  تلقائي
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Capsule Border Color Picker (Only when style is 'pill') */}
+          {cardData.bottomPillStyle !== 'text' && (
+            <div className="flex items-center gap-1.5">
+              <label
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold cursor-pointer transition-colors shadow-sm"
+                style={{
+                  backgroundColor: theme.bgDark,
+                  borderColor: theme.borderSubtle,
+                  color: theme.textPrimary
+                }}
+              >
+                <Palette className="w-3.5 h-3.5" style={{ color: theme.accent }} />
+                <span>إطار الكبسولة</span>
+                <input
+                  type="color"
+                  value={cardData.bottomPillBorderColor || '#d4af37'}
+                  onChange={(e) => update('bottomPillBorderColor', e.target.value)}
+                  className="w-4 h-4 rounded cursor-pointer bg-transparent border-0"
+                />
+              </label>
+              {cardData.bottomPillBorderColor && (
+                <button
+                  type="button"
+                  onClick={() => update('bottomPillBorderColor', '')}
+                  className="px-2 py-1 rounded-lg border text-[10px] font-bold cursor-pointer"
+                  style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle, color: theme.textMuted }}
+                  title="استعادة إطار الثيم التلقائي"
+                >
+                  تلقائي
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
