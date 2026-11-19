@@ -349,33 +349,55 @@ export default function FieldsEditor({
 
         {/* Subtitle Checkbox */}
         <div
-          className="flex items-center justify-between p-2.5 rounded-xl border"
+          className="flex flex-col gap-2 p-2.5 rounded-xl border"
           style={{
             backgroundColor: theme.bgDark,
             borderColor: theme.borderSubtle
           }}
         >
-          <label className="text-[11px] flex items-center gap-2 cursor-pointer font-medium" style={{ color: theme.textPrimary }}>
-            <input
-              type="checkbox"
-              checked={cardData.showSubtitle || false}
-              onChange={(e) => update('showSubtitle', e.target.checked)}
-              className="rounded cursor-pointer"
-            />
-            <span>كلمة تمهيدية (مثال: "المساحة")</span>
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="text-[11px] flex items-center gap-2 cursor-pointer font-medium" style={{ color: theme.textPrimary }}>
+              <input
+                type="checkbox"
+                checked={cardData.showSubtitle || false}
+                onChange={(e) => update('showSubtitle', e.target.checked)}
+                className="rounded cursor-pointer"
+              />
+              <span>كلمة تمهيدية (مثال: "المساحة")</span>
+            </label>
+            {cardData.showSubtitle && (
+              <input
+                type="text"
+                value={cardData.subtitle || ''}
+                onChange={(e) => update('subtitle', e.target.value)}
+                placeholder="المساحة..."
+                className="px-3 py-1 rounded-lg border text-xs text-white outline-none w-32 font-bold"
+                style={{
+                  backgroundColor: theme.bgSurface,
+                  borderColor: theme.borderSubtle
+                }}
+              />
+            )}
+          </div>
+
+          {/* Subtitle Spacing Slider */}
           {cardData.showSubtitle && (
-            <input
-              type="text"
-              value={cardData.subtitle || ''}
-              onChange={(e) => update('subtitle', e.target.value)}
-              placeholder="المساحة..."
-              className="px-3 py-1 rounded-lg border text-xs text-white outline-none w-32 font-bold"
-              style={{
-                backgroundColor: theme.bgSurface,
-                borderColor: theme.borderSubtle
-              }}
-            />
+            <div className="pt-2 border-t flex flex-col gap-1" style={{ borderColor: theme.borderSubtle }}>
+              <div className="flex justify-between items-center text-[10.5px] font-semibold" style={{ color: theme.textMuted }}>
+                <span>المسافة بين الكلمة التمهيدية والرقم:</span>
+                <span className="px-1.5 py-0.2 rounded font-mono text-[9.5px] font-bold border text-white" style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle }}>
+                  {cardData.subtitleSpacing ?? 4}px
+                </span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="20"
+                value={cardData.subtitleSpacing ?? 4}
+                onChange={(e) => update('subtitleSpacing', Number(e.target.value))}
+                className="luxury-slider"
+              />
+            </div>
           )}
         </div>
 

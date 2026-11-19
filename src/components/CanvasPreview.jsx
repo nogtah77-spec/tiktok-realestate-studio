@@ -100,6 +100,9 @@ const CanvasPreview = forwardRef(({
     dividerWidth = 88,
     dividerCustomColor = '',
 
+    sectionSpacing = 10,
+    subtitleSpacing = 4,
+
     boxWidth = 84,
     boxPaddingY = 20,
     boxBlur = 20,
@@ -228,11 +231,13 @@ const CanvasPreview = forwardRef(({
     const leftFadeGradient = `linear-gradient(to left, transparent, ${effectiveDividerColor})`;
 
     const containerProps = {
-      className: "w-full flex items-center justify-center my-2 select-none",
+      className: "w-full flex items-center justify-center select-none",
       style: {
         width: `${widthPct}%`,
         opacity: opacityNorm,
-        filter: glowFilter
+        filter: glowFilter,
+        marginTop: `${sectionSpacing}px`,
+        marginBottom: `${sectionSpacing}px`
       }
     };
 
@@ -652,15 +657,22 @@ const CanvasPreview = forwardRef(({
               {renderDivider()}
 
               {/* SECTION 2: HERO NUMBER & UNIT */}
-              <div className="flex flex-col items-center justify-center my-0.5 w-full">
+              <div
+                className="flex flex-col items-center justify-center w-full"
+                style={{
+                  marginTop: `${Math.round(sectionSpacing * 0.4)}px`,
+                  marginBottom: `${Math.round(sectionSpacing * 0.4)}px`
+                }}
+              >
                 {showSubtitle && subtitle && (
                   <span
-                    className="font-bold mb-0.5 tracking-wide transition-opacity"
+                    className="font-bold tracking-wide transition-opacity"
                     style={{
                       fontFamily: subtitleFont ? `'${subtitleFont}', sans-serif` : 'inherit',
                       fontSize: `${subtitleSize}px`,
                       color: effectiveSubtitleColor,
                       opacity: (subtitleOpacity ?? 90) / 100,
+                      marginBottom: `${subtitleSpacing}px`,
                       textShadow: (neonTextGlow || isNeonModeActive) ? `0 0 6px ${effectiveGlowColor}` : undefined,
                       filter: 'drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7))'
                     }}
@@ -707,7 +719,12 @@ const CanvasPreview = forwardRef(({
 
               {/* SECTION 3: BOTTOM PILL / LOCATION */}
               {bottomText && (
-                <div className="mt-2.5 w-full flex items-center justify-center">
+                <div
+                  className="w-full flex items-center justify-center"
+                  style={{
+                    marginTop: `${sectionSpacing}px`
+                  }}
+                >
                   {bottomPillStyle === 'text' ? (
                     <span
                       className="font-bold text-center leading-normal transition-all"

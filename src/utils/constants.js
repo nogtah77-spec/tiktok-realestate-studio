@@ -341,6 +341,9 @@ export const DEFAULT_GLASS_CARD_DATA = {
   dividerWidth: 88,
   dividerCustomColor: '',
 
+  sectionSpacing: 10,
+  subtitleSpacing: 4,
+
   boxWidth: 84,
   boxPaddingY: 20,
   boxBlur: 20,
