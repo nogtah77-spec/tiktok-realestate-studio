@@ -462,52 +462,36 @@ export default function LayoutAndCardsPanel({
           </div>
         </div>
 
-        {/* Dynamic Spacing Between Lines & Subtitle */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          <div>
-            <div className="flex justify-between items-center mb-1.5 text-[11px] font-semibold" style={{ color: theme.textMuted }}>
-              <span>التباعد بين الأسطر والأقسام</span>
-              <span
-                className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold border text-white"
-                style={{
-                  backgroundColor: theme.bgDark,
-                  borderColor: theme.borderSubtle
-                }}
-              >
-                {cardData.sectionSpacing ?? 10}px
-              </span>
-            </div>
-            <input
-              type="range"
-              min="2"
-              max="28"
-              value={cardData.sectionSpacing ?? 10}
-              onChange={(e) => updateCardData('sectionSpacing', Number(e.target.value))}
-              className="luxury-slider mt-1"
-            />
+        {/* Box Shape Mode */}
+        <div className="pt-1">
+          <div className="flex justify-between items-center mb-1.5 text-[11px] font-semibold" style={{ color: theme.textMuted }}>
+            <span>شكل البوكس</span>
           </div>
-
-          <div>
-            <div className="flex justify-between items-center mb-1.5 text-[11px] font-semibold" style={{ color: theme.textMuted }}>
-              <span>التباعد للكلمة التمهيدية (المساحة)</span>
-              <span
-                className="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold border text-white"
-                style={{
-                  backgroundColor: theme.bgDark,
-                  borderColor: theme.borderSubtle
-                }}
-              >
-                {cardData.subtitleSpacing ?? 4}px
-              </span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="20"
-              value={cardData.subtitleSpacing ?? 4}
-              onChange={(e) => updateCardData('subtitleSpacing', Number(e.target.value))}
-              className="luxury-slider mt-1"
-            />
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => updateCardData('boxShape', 'classic')}
+              className="py-2 px-3 rounded-xl border text-[11.5px] font-bold transition-all cursor-pointer"
+              style={{
+                backgroundColor: (cardData.boxShape || 'classic') === 'classic' ? theme.accent : theme.bgDark,
+                borderColor: (cardData.boxShape || 'classic') === 'classic' ? theme.accent : theme.borderSubtle,
+                color: (cardData.boxShape || 'classic') === 'classic' ? '#000' : theme.textPrimary
+              }}
+            >
+              بوكس كلاسيكي
+            </button>
+            <button
+              type="button"
+              onClick={() => updateCardData('boxShape', 'full-width')}
+              className="py-2 px-3 rounded-xl border text-[11.5px] font-bold transition-all cursor-pointer"
+              style={{
+                backgroundColor: cardData.boxShape === 'full-width' ? theme.accent : theme.bgDark,
+                borderColor: cardData.boxShape === 'full-width' ? theme.accent : theme.borderSubtle,
+                color: cardData.boxShape === 'full-width' ? '#000' : theme.textPrimary
+              }}
+            >
+              شريط عرضي (من الطرف للطرف)
+            </button>
           </div>
         </div>
 

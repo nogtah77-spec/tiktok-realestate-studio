@@ -31,6 +31,128 @@ export default function FieldsEditor({
     onCardDataChange(prev => ({ ...prev, [key]: value }));
   };
 
+  const renderTextShadowControl = (prefix, label) => {
+    const enabled = Boolean(cardData[`${prefix}ShadowEnabled`]);
+    const color = cardData[`${prefix}ShadowColor`] || '#000000';
+    const opacity = cardData[`${prefix}ShadowOpacity`] ?? 70;
+    const blur = cardData[`${prefix}ShadowBlur`] ?? 12;
+    const thickness = cardData[`${prefix}ShadowThickness`] ?? 2;
+    const offsetY = cardData[`${prefix}ShadowOffsetY`] ?? 3;
+
+    return (
+      <div
+        className="rounded-xl border p-2.5 space-y-2.5 mt-2"
+        style={{
+          backgroundColor: `${theme.bgDark}80`,
+          borderColor: theme.borderSubtle
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-bold text-white">{label}</span>
+          <button
+            type="button"
+            onClick={() => update(`${prefix}ShadowEnabled`, !enabled)}
+            className="px-2.5 py-0.5 rounded-lg text-[10.5px] font-bold transition-all border cursor-pointer"
+            style={{
+              backgroundColor: enabled ? theme.accent : theme.bgDark,
+              borderColor: enabled ? theme.accent : theme.borderSubtle,
+              color: enabled ? '#000' : theme.textMuted
+            }}
+          >
+            {enabled ? 'مفعل ✓' : 'غير مفعل'}
+          </button>
+        </div>
+
+        {enabled && (
+          <div className="space-y-2.5 pt-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-semibold" style={{ color: theme.textMuted }}>لون الظل</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={color}
+                  onChange={(e) => update(`${prefix}ShadowColor`, e.target.value)}
+                  className="w-6 h-6 rounded cursor-pointer border-0 bg-transparent"
+                />
+                <span className="text-[10px] font-mono text-white/80">{color.toUpperCase()}</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <div className="flex justify-between items-center mb-1 text-[10px] font-semibold" style={{ color: theme.textMuted }}>
+                  <span>الشفافية</span>
+                  <span className="px-1.5 py-0.2 rounded font-mono text-[9.5px] font-bold border text-white" style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle }}>
+                    {opacity}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={opacity}
+                  onChange={(e) => update(`${prefix}ShadowOpacity`, Number(e.target.value))}
+                  className="luxury-slider"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-1 text-[10px] font-semibold" style={{ color: theme.textMuted }}>
+                  <span>الانتشار</span>
+                  <span className="px-1.5 py-0.2 rounded font-mono text-[9.5px] font-bold border text-white" style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle }}>
+                    {blur}px
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="60"
+                  value={blur}
+                  onChange={(e) => update(`${prefix}ShadowBlur`, Number(e.target.value))}
+                  className="luxury-slider"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-1 text-[10px] font-semibold" style={{ color: theme.textMuted }}>
+                  <span>السماكة والحدة</span>
+                  <span className="px-1.5 py-0.2 rounded font-mono text-[9.5px] font-bold border text-white" style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle }}>
+                    {thickness}x
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="1"
+                  max="6"
+                  value={thickness}
+                  onChange={(e) => update(`${prefix}ShadowThickness`, Number(e.target.value))}
+                  className="luxury-slider"
+                />
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-1 text-[10px] font-semibold" style={{ color: theme.textMuted }}>
+                  <span>الإزاحة الرأسية</span>
+                  <span className="px-1.5 py-0.2 rounded font-mono text-[9.5px] font-bold border text-white" style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle }}>
+                    {offsetY}px
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="-20"
+                  max="20"
+                  value={offsetY}
+                  onChange={(e) => update(`${prefix}ShadowOffsetY`, Number(e.target.value))}
+                  className="luxury-slider"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const handleImageUpload = (e) => {
     const file = e.target.files?.[0];
     if (file && file.type.startsWith('image/')) {
@@ -281,6 +403,7 @@ export default function FieldsEditor({
             </button>
           </div>
         </div>
+        {renderTextShadowControl('title', 'ظل العنوان الرئيسي')}
       </div>
 
       {/* Hero Number & Unit Section */}
@@ -501,13 +624,14 @@ export default function FieldsEditor({
                 </div>
                 <input
                   type="range"
-                  min="0"
-                  max="20"
+                  min="-24"
+                  max="80"
                   value={cardData.subtitleSpacing ?? 4}
                   onChange={(e) => update('subtitleSpacing', Number(e.target.value))}
                   className="luxury-slider"
                 />
               </div>
+              {renderTextShadowControl('subtitle', 'ظل الكلمة التمهيدية')}
             </div>
           )}
         </div>
@@ -515,7 +639,35 @@ export default function FieldsEditor({
         {/* Number and Unit Inputs */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <span className="text-[10.5px] block mb-1.5 font-semibold" style={{ color: theme.textMuted }}>الرقم العملاق:</span>
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[10.5px] font-semibold" style={{ color: theme.textMuted }}>الرقم العملاق:</span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const converted = String(cardData.heroNumber || '').replace(/[٠-٩]/g, (d) => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+                    update('heroNumber', converted);
+                  }}
+                  className="px-1.5 py-0.5 rounded text-[9.5px] font-bold border cursor-pointer"
+                  style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle, color: theme.textPrimary }}
+                  title="تحويل الرقم إلى إنجليزي"
+                >
+                  123
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const converted = String(cardData.heroNumber || '').replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+                    update('heroNumber', converted);
+                  }}
+                  className="px-1.5 py-0.5 rounded text-[9.5px] font-bold border cursor-pointer"
+                  style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle, color: theme.textPrimary }}
+                  title="تحويل الرقم إلى عربي"
+                >
+                  ١٢٣
+                </button>
+              </div>
+            </div>
             <input
               type="text"
               value={cardData.heroNumber || ''}
@@ -531,7 +683,35 @@ export default function FieldsEditor({
           </div>
 
           <div>
-            <span className="text-[10.5px] block mb-1.5 font-semibold" style={{ color: theme.textMuted }}>الوحدة:</span>
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[10.5px] font-semibold" style={{ color: theme.textMuted }}>الوحدة:</span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => update('heroUnit', 'م²')}
+                  className="px-1.5 py-0.5 rounded text-[9.5px] font-bold border cursor-pointer"
+                  style={{
+                    backgroundColor: cardData.heroUnit === 'م²' ? theme.accent : theme.bgDark,
+                    borderColor: cardData.heroUnit === 'م²' ? theme.accent : theme.borderSubtle,
+                    color: cardData.heroUnit === 'م²' ? '#000' : theme.textPrimary
+                  }}
+                >
+                  م²
+                </button>
+                <button
+                  type="button"
+                  onClick={() => update('heroUnit', 'm²')}
+                  className="px-1.5 py-0.5 rounded text-[9.5px] font-bold border cursor-pointer"
+                  style={{
+                    backgroundColor: cardData.heroUnit === 'm²' ? theme.accent : theme.bgDark,
+                    borderColor: cardData.heroUnit === 'm²' ? theme.accent : theme.borderSubtle,
+                    color: cardData.heroUnit === 'm²' ? '#000' : theme.textPrimary
+                  }}
+                >
+                  m²
+                </button>
+              </div>
+            </div>
             <input
               type="text"
               value={cardData.heroUnit || ''}
@@ -663,6 +843,8 @@ export default function FieldsEditor({
             </button>
           </div>
         </div>
+        {renderTextShadowControl('heroNumber', 'ظل الرقم العملاق')}
+        {renderTextShadowControl('heroUnit', 'ظل الوحدة')}
       </div>
 
       {/* Bottom Pill Section */}
@@ -934,6 +1116,57 @@ export default function FieldsEditor({
               )}
             </div>
           )}
+        </div>
+        {renderTextShadowControl('bottom', 'ظل النص السفلي')}
+      </div>
+
+      {/* Global Line Height & Section Spacing for All Text Boxes */}
+      <div
+        className="rounded-xl border p-3 space-y-3"
+        style={{
+          backgroundColor: `${theme.bgDark}80`,
+          borderColor: theme.borderSubtle
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <span className="text-[11.5px] font-bold text-white">تباعد الأسطر لجميع البوكسات</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div className="flex justify-between items-center mb-1 text-[11px] font-semibold" style={{ color: theme.textMuted }}>
+              <span>تباعد الأسطر داخل البوكس</span>
+              <span className="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold border text-white" style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle }}>
+                {cardData.textLineHeight ?? 1.25}
+              </span>
+            </div>
+            <input
+              type="range"
+              min="0.7"
+              max="2.5"
+              step="0.05"
+              value={cardData.textLineHeight ?? 1.25}
+              onChange={(e) => update('textLineHeight', Number(e.target.value))}
+              className="luxury-slider"
+            />
+          </div>
+
+          <div>
+            <div className="flex justify-between items-center mb-1 text-[11px] font-semibold" style={{ color: theme.textMuted }}>
+              <span>المسافة بين البوكسات</span>
+              <span className="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold border text-white" style={{ backgroundColor: theme.bgDark, borderColor: theme.borderSubtle }}>
+                {cardData.sectionSpacing ?? 10}px
+              </span>
+            </div>
+            <input
+              type="range"
+              min="-24"
+              max="80"
+              value={cardData.sectionSpacing ?? 10}
+              onChange={(e) => update('sectionSpacing', Number(e.target.value))}
+              className="luxury-slider"
+            />
+          </div>
         </div>
       </div>
     </div>

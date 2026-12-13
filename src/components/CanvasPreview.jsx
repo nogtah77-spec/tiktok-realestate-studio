@@ -105,7 +105,9 @@ const CanvasPreview = forwardRef(({
 
     sectionSpacing = 10,
     subtitleSpacing = 4,
+    textLineHeight = 1.25,
 
+    boxShape = 'classic',
     boxWidth = 84,
     boxPaddingY = 20,
     boxBlur = 20,
@@ -127,6 +129,40 @@ const CanvasPreview = forwardRef(({
     neonGradientBorder = false,
     neonTextGlow = false
   } = cardData;
+
+  const hexToRgba = (hex, opacityPercent) => {
+    const clean = (hex || '#000000').replace('#', '');
+    const full = clean.length === 3
+      ? clean.split('').map((c) => c + c).join('')
+      : clean.padEnd(6, '0').slice(0, 6);
+    const r = parseInt(full.slice(0, 2), 16) || 0;
+    const g = parseInt(full.slice(2, 4), 16) || 0;
+    const b = parseInt(full.slice(4, 6), 16) || 0;
+    const a = Math.max(0, Math.min(1, (opacityPercent ?? 70) / 100));
+    return `rgba(${r}, ${g}, ${b}, ${a})`;
+  };
+
+  const buildTextShadow = (prefix, baseShadow) => {
+    const enabled = cardData[`${prefix}ShadowEnabled`];
+    if (!enabled) return baseShadow || undefined;
+
+    const color = cardData[`${prefix}ShadowColor`] || '#000000';
+    const opacity = cardData[`${prefix}ShadowOpacity`] ?? 70;
+    const blur = cardData[`${prefix}ShadowBlur`] ?? 12;
+    const thickness = cardData[`${prefix}ShadowThickness`] ?? 2;
+    const offsetY = cardData[`${prefix}ShadowOffsetY`] ?? 3;
+
+    const rgba = hexToRgba(color, opacity);
+    const layers = [];
+    const count = Math.max(1, Math.min(6, Math.round(thickness)));
+    const tightBlur = Math.max(0, Math.round(blur * 0.25));
+    for (let i = 0; i < count; i++) {
+      const layerBlur = i === count - 1 ? blur : tightBlur;
+      layers.push(`0px ${offsetY}px ${layerBlur}px ${rgba}`);
+    }
+    const customShadow = layers.join(', ');
+    return baseShadow ? `${baseShadow}, ${customShadow}` : customShadow;
+  };
 
   // ⚡ Resolve active palette if applied to card
   const activeCardPalette = (cardData.activePaletteCardId && ALL_PALETTES.find(p => p.id === cardData.activePaletteCardId)) || null;
@@ -603,24 +639,32 @@ const CanvasPreview = forwardRef(({
           {/* 7. Master 3-Tier Luxury Glass Box */}
           <div
             id="tiktok-glass-card-root"
-            className="absolute inset-x-0 z-20 flex items-center justify-center pointer-events-none px-3"
+            className={`absolute inset-x-0 z-20 flex items-center justify-center pointer-events-none ${
+              boxShape === 'full-width' ? 'px-0' : 'px-3'
+            }`}
             style={{
               top: `${verticalPosition}%`,
               transform: 'translateY(-50%)'
             }}
           >
             <div
-              className={`relative flex flex-col items-center justify-center text-center transition-all duration-150 ${
+              className={`relative flex transition-all duration-150 ${
+                boxShape === 'full-width'
+                  ? 'flex-row items-center justify-between gap-3 text-right'
+                  : 'flex-col items-center justify-center text-center'
+              } ${
                 isNeonModeActive ? 'neon-card-smoked' : ''
               }`}
               style={{
-                width: `${boxWidth}%`,
-                padding: `${boxPaddingY || 20}px 16px`,
-                borderRadius: `${borderRadius}px`,
+                width: boxShape === 'full-width' ? '100%' : `${boxWidth}%`,
+                padding: boxShape === 'full-width' ? `${boxPaddingY || 20}px 20px` : `${boxPaddingY || 20}px 16px`,
+                borderRadius: boxShape === 'full-width' ? '0px' : `${borderRadius}px`,
                 backgroundColor: computeGlassBackground(),
                 backdropFilter: boxBlur > 0 ? `blur(${boxBlur}px)` : 'none',
                 WebkitBackdropFilter: boxBlur > 0 ? `blur(${boxBlur}px)` : 'none',
                 border: borderWidth > 0 ? `${borderWidth}px ${borderStyle === 'double' ? 'double' : 'solid'} ${effectiveBorderColor}` : 'none',
+                borderLeft: boxShape === 'full-width' ? 'none' : undefined,
+                borderRight: boxShape === 'full-width' ? 'none' : undefined,
                 boxShadow: computeBoxShadow()
               }}
             >
@@ -644,11 +688,15 @@ const CanvasPreview = forwardRef(({
                   style={{
                     fontFamily: titleFont ? `'${titleFont}', sans-serif` : 'inherit',
                     fontSize: `${titleSize}px`,
+                    lineHeight: textLineHeight,
                     color: titleShimmer ? 'transparent' : (titleColor || '#ffffff'),
                     opacity: (titleOpacity ?? 100) / 100,
-                    textShadow: (neonTextGlow || isNeonModeActive)
-                      ? `0 0 2px #ffffff, 0 0 8px ${effectiveBorderColor}, 0 0 20px ${effectiveGlowColor}`
-                      : undefined,
+                    textShadow: buildTextShadow(
+                      'title',
+                      (neonTextGlow || isNeonModeActive)
+                        ? `0 0 2px #ffffff, 0 0 8px ${effectiveBorderColor}, 0 0 20px ${effectiveGlowColor}`
+                        : undefined
+                    ),
                     filter: titleShimmer ? 'none' : 'drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85))'
                   }}
                 >
@@ -673,11 +721,12 @@ const CanvasPreview = forwardRef(({
                     style={{
                       fontFamily: subtitleFont ? `'${subtitleFont}', sans-serif` : 'inherit',
                       fontSize: `${subtitleSize}px`,
+                      lineHeight: textLineHeight,
                       fontWeight: subtitleWeight === 'normal' ? 400 : 700,
                       color: effectiveSubtitleColor,
                       opacity: (subtitleOpacity ?? 90) / 100,
                       marginBottom: `${subtitleSpacing}px`,
-                      textShadow: (neonTextGlow || isNeonModeActive) ? `0 0 6px ${effectiveGlowColor}` : undefined,
+                      textShadow: buildTextShadow('subtitle', (neonTextGlow || isNeonModeActive) ? `0 0 6px ${effectiveGlowColor}` : undefined),
                       filter: 'drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7))'
                     }}
                   >
@@ -686,7 +735,29 @@ const CanvasPreview = forwardRef(({
                 )}
 
                 {/* Giant Hero Number with Unit */}
-                <div className="flex items-center justify-center gap-2">
+                <div
+                  className="flex items-center justify-center gap-2"
+                  dir={/[a-zA-Z]/.test(heroUnit || '') ? 'ltr' : 'rtl'}
+                >
+                  <span
+                    className={`font-black tracking-tight leading-none transition-opacity ${heroShimmer ? effectiveShimmerClass : ''}`}
+                    style={{
+                      fontFamily: heroFont ? `'${heroFont}', sans-serif` : 'inherit',
+                      fontSize: `${heroNumberSize}px`,
+                      color: heroShimmer ? 'transparent' : (heroNumberColor || '#ffffff'),
+                      opacity: (heroNumberOpacity ?? 100) / 100,
+                      textShadow: buildTextShadow(
+                        'heroNumber',
+                        (neonTextGlow || isNeonModeActive)
+                          ? `0 0 2px #ffffff, 0 0 10px ${effectiveBorderColor}, 0 0 26px ${effectiveGlowColor}`
+                          : undefined
+                      ),
+                      filter: heroShimmer ? 'none' : 'drop-shadow(0 6px 16px rgba(0, 0, 0, 0.9))'
+                    }}
+                  >
+                    {heroNumber}
+                  </span>
+
                   {heroUnit && (
                     <span
                       className="font-bold tracking-tight select-none transition-opacity"
@@ -695,29 +766,13 @@ const CanvasPreview = forwardRef(({
                         fontSize: `${heroUnitSize}px`,
                         color: effectiveHeroUnitColor,
                         opacity: (heroUnitOpacity ?? 90) / 100,
-                        textShadow: (neonTextGlow || isNeonModeActive) ? `0 0 8px ${effectiveGlowColor}` : undefined,
+                        textShadow: buildTextShadow('heroUnit', (neonTextGlow || isNeonModeActive) ? `0 0 8px ${effectiveGlowColor}` : undefined),
                         filter: 'drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7))'
                       }}
                     >
                       {heroUnit}
                     </span>
                   )}
-
-                  <span
-                    className={`font-black tracking-tight leading-none transition-opacity ${heroShimmer ? effectiveShimmerClass : ''}`}
-                    style={{
-                      fontFamily: heroFont ? `'${heroFont}', sans-serif` : 'inherit',
-                      fontSize: `${heroNumberSize}px`,
-                      color: heroShimmer ? 'transparent' : (heroNumberColor || '#ffffff'),
-                      opacity: (heroNumberOpacity ?? 100) / 100,
-                      textShadow: (neonTextGlow || isNeonModeActive)
-                        ? `0 0 2px #ffffff, 0 0 10px ${effectiveBorderColor}, 0 0 26px ${effectiveGlowColor}`
-                        : undefined,
-                      filter: heroShimmer ? 'none' : 'drop-shadow(0 6px 16px rgba(0, 0, 0, 0.9))'
-                    }}
-                  >
-                    {heroNumber}
-                  </span>
                 </div>
               </div>
 
@@ -735,9 +790,10 @@ const CanvasPreview = forwardRef(({
                       style={{
                         fontFamily: bottomFont ? `'${bottomFont}', sans-serif` : 'inherit',
                         fontSize: `${bottomSize}px`,
+                        lineHeight: textLineHeight,
                         color: bottomTextColor || '#ffffff',
                         opacity: (bottomTextOpacity ?? 100) / 100,
-                        textShadow: (neonTextGlow || isNeonModeActive) ? `0 0 8px ${effectiveGlowColor}` : '0 2px 8px rgba(0,0,0,0.8)'
+                        textShadow: buildTextShadow('bottom', (neonTextGlow || isNeonModeActive) ? `0 0 8px ${effectiveGlowColor}` : '0 2px 8px rgba(0,0,0,0.8)')
                       }}
                     >
                       {bottomText}
@@ -748,6 +804,7 @@ const CanvasPreview = forwardRef(({
                       style={{
                         fontFamily: bottomFont ? `'${bottomFont}', sans-serif` : 'inherit',
                         fontSize: `${bottomSize}px`,
+                        lineHeight: textLineHeight,
                         color: bottomTextColor || '#ffffff',
                         opacity: (bottomTextOpacity ?? 100) / 100,
                         borderRadius: `${Math.max(6, Math.round(borderRadius * 0.45))}px`,
